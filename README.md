@@ -86,6 +86,18 @@ The motor model parameters in `sim/hal_sim.c` are estimates for logic testing, n
 6. **PA15 (EN1)** defaults to JTDI with a pull-up. The firmware pulls it low at the start of `hal_init`. External pull-downs on EN1/EN2 are recommended.
 7. **The encoder is on the motor shaft**, so gearbox backlash is not visible. The ±1 count accuracy refers to the encoder, not the true output-shaft position.
 
+### Running from 12 V
+
+V1 is designed for a 24 V supply. Use at least about 15 V: the L7812 is only specified to regulate from 14.5 V up. An unmodified board on 12 V may run, but **not reliably**:
+
+* The L7812 needs about 2 V of headroom (typical, at 1 A), so the +12V rail drops to roughly 10 V. That is the minimum recommended VCC of the IR2104.
+* If the supply sags further when the motor starts, the IR2104 undervoltage lockout (8.2 V typical, up to 9 V) turns the gate drive off and the motor jerks or stops.
+* The 5 V and 3.3 V rails still have enough headroom. A 24 V motor reaches only about half its rated speed at 12 V.
+
+**12 V-only modification:** remove the L7812 (U8) and bridge its IN and OUT pads, so that the +12V rail is fed directly from the supply. Label the board "12 V only" and **never connect it to 24 V**: the rail also feeds the AMS1117-5.0, whose absolute maximum input is 15 V, and the IR2104 is only recommended up to 20 V. The supply must stay below 15 V at all times, including when a braking motor feeds energy back into it.
+
+These figures come from the component datasheets. Neither configuration has been measured on a V1 board at 12 V.
+
 ## Communication without USB-UART: RTT over ST-Link
 
 The firmware also has an **RTT** channel: same protocol as UART, but over SWD using the ST-Link itself.
